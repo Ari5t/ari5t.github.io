@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import desktop from '../assets/trip-desktop.png';
+import mobile from '../assets/trip-mobile.png';
+import type { Dict } from '../i18n/en';
+const { t } = Astro.props as { t: Dict };
+const o = t.own;
+---
+<section class="wrap section" id="projects">
+  <h2>{o.title}</h2>
+  <article class="project panel">
+    <div class="project-text">
+      <h3>{o.tripTitle}</h3>
+      <p>{o.tripText}</p>
+      <ul>{o.points.map((p) => <li>{p}</li>)}</ul>
+      <p class="mono muted stack">Next.js · NestJS · PostgreSQL · Prisma · Redis · Yjs · Socket.IO</p>
+      <a class="btn" href="https://github.com/Ari5t/triptogether" target="_blank" rel="noopener">{o.code}</a>
+    </div>
+    <div class="shots">
+      <figure class="laptop">
+        <div class="lid"><div class="display"><Image src={desktop} alt={o.shotDesktop} widths={[400, 700, 1100]} sizes="(min-width: 900px) 500px, 80vw" format="webp" /></div></div>
+        <div class="base" aria-hidden="true"></div>
+      </figure>
+      <figure class="phone">
+        <div class="bezel">
+          <div class="screen">
+            <div class="statusbar" aria-hidden="true">
+              <span>9:41</span>
+              <i class="island"></i>
+              <svg viewBox="0 0 64 14" fill="currentColor"><rect x="0" y="9" width="3" height="4" rx="1" /><rect x="5" y="6" width="3" height="7" rx="1" /><rect x="10" y="3" width="3" height="10" rx="1" /><rect x="15" y="0" width="3" height="13" rx="1" /><path d="M31 13 26.5 8.4a6.5 6.5 0 0 1 9 0Zm-7-7a10 10 0 0 1 14 0l-1.7 1.7a7.6 7.6 0 0 0-10.6 0Zm-2.6-2.6a13.6 13.6 0 0 1 19.2 0l-1.7 1.7a11.2 11.2 0 0 0-15.8 0Z" /><rect x="44.5" y="1.5" width="16" height="10" rx="3" fill="none" stroke="currentColor" opacity=".4" /><rect x="46.5" y="3.5" width="12" height="6" rx="1.5" /><rect x="61.5" y="4.5" width="1.5" height="4" rx=".75" opacity=".4" /></svg>
+            </div>
+            <Image src={mobile} alt={o.shotMobile} widths={[200, 400]} sizes="(min-width: 900px) 160px, 26vw" format="webp" />
+          </div>
+        </div>
+      </figure>
+    </div>
+  </article>
+</section>

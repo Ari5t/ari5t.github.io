@@ -1,0 +1,6 @@
+---
+const { rows } = Astro.props as { rows: string[][] };
+---
+<dl class="checks">
+  {rows.map(([name, state]) => <div data-row><dt>{name}</dt><dd class="good">{state}</dd></div>)}
+</dl>

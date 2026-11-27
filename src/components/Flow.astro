@@ -1,0 +1,10 @@
+---
+// items: label, or [label, true] to highlight.
+const { items } = Astro.props as { items: (string | [string, boolean])[] };
+---
+<ul class="flow">
+  {items.map((item) => {
+    const [label, hot] = Array.isArray(item) ? item : [item, false];
+    return <li data-step><span class:list={['box', { hot }]}>{label}</span></li>;
+  })}
+</ul>

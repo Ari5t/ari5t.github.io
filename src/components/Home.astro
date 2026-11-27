@@ -1,0 +1,38 @@
+---
+import { existsSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Results from './Results.astro';
+import Work from './Work.astro';
+import Projects from './Projects.astro';
+import Skills from './Skills.astro';
+import Timeline from './Timeline.astro';
+import Contact from './Contact.astro';
+import { withRole } from '../i18n/roles';
+import type { Dict } from '../i18n/en';
+import type { Role } from '../data';
+
+const { t: base, role = 'fullstack' } = Astro.props as { t: Dict; role?: Role };
+const t = withRole(base, role);
+// The CV button appears only once public/cv.pdf exists, so it can never 404.
+const hasCv = existsSync('public/cv.pdf');
+---
+<Base t={t} role={role}>
+  <a class="skip" href="#main">{t.nav.skip}</a>
+  <Nav t={t} role={role} />
+  <main id="main">
+    <Hero t={t} hasCv={hasCv} role={role} />
+    <Results t={t} />
+    <Work t={t} role={role} />
+    <Projects t={t} />
+    <Skills t={t} />
+    <Timeline t={t} />
+  </main>
+  <Contact t={t} hasCv={hasCv} />
+  <script>
+    import '../scripts/motion';
+    import '../scripts/vitals';
+    import '../scripts/paging';
+  </script>
+</Base>

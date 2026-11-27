@@ -1,0 +1,114 @@
+---
+// Every case tells the same story in three slides: before, the work, after.
+import Measure from './Measure.astro';
+import Flow from './Flow.astro';
+import Checks from './Checks.astro';
+import Gauge from './Gauge.astro';
+import Devices from './Devices.astro';
+import type { CaseId } from '../data';
+import type { Dict } from '../i18n/en';
+const { id, t } = Astro.props as { id: CaseId; t: Dict };
+const v = t.work.visual;
+const { before, after } = t.work;
+const s = t.results.seconds;
+const platforms = ['Shopify', 'WordPress', 'Wix', 'Webflow', v.more];
+const devices = [
+  ['phone', v.mobile, 'App Store · Google Play'],
+  ['popup', v.extension, v.companyApi],
+  ['screen', v.analytics, 'Next.js SSR'],
+];
+---
+<div class="slides">
+  <div class="slide">
+    {id === 'api' && <>
+      <p class="label">{v.worst}</p>
+      <p class="big bad">~<span data-count="20" data-from="0">20</span> {s}</p>
+      <Measure label={before} value={`~20 ${s}`} size={100} from={0} tone="bad" />
+    </>}
+    {id === 'speed' && <>
+      <Gauge value={50} from={undefined} tone="bad" />
+      <Measure label={v.bundle} value={v.oneFile} size={100} from={0} tone="bad" />
+    </>}
+    {id === 'widgets' && <>
+      <p class="label">{v.platforms}</p>
+      <ul class="platforms">{platforms.map((p) => <li class="box old" data-step>{p}</li>)}</ul>
+    </>}
+    {id === 'chat' && <>
+      <Flow items={[v.users]} />
+      <p class="box old wide" data-step>{v.oldChat}</p>
+      <p class="mono muted" data-step>{v.oldChatNote}</p>
+    </>}
+    {id === 'migration' && <>
+      <Flow items={[v.legacy]} />
+      <p class="big">1,000,000+</p>
+      <Measure label={v.migrated} value="0%" size={0.5} tone="bad" />
+    </>}
+    {id === 'side' && <Devices items={devices} old />}
+    {id === 'deploy' && <>
+      <p class="big bad">{v.upTo}</p>
+      <Measure label={v.deployBefore} value={v.upTo} size={100} from={0} tone="bad" />
+    </>}
+  </div>
+
+  <div class="slide">
+    {id === 'api' && <Checks rows={[v.queries, v.prisma, v.jest]} />}
+    {id === 'speed' && <Checks rows={[v.split, v.lazy, v.cls]} />}
+    {id === 'widgets' && <Checks rows={v.widgetChecks} />}
+    {id === 'chat' && <>
+      <Checks rows={v.chatChecks} />
+      <p class="label">{v.assignment}</p>
+      <Checks rows={[['Kafka', v.kafka], ['RabbitMQ (MQTT)', v.rabbit], ['Beanstalkd', v.beanstalk]]} />
+    </>}
+    {id === 'migration' && <>
+      <Flow items={[v.legacy, [v.script, true], v.collections]} />
+      <Checks rows={v.migrationChecks} />
+    </>}
+    {id === 'side' && <Checks rows={v.sideChecks} />}
+    {id === 'deploy' && <>
+      <Flow items={['git push', ['GitHub Actions', true], 'Azure']} />
+      <Checks rows={v.deployChecks} />
+    </>}
+  </div>
+
+  <div class="slide">
+    {id === 'api' && <>
+      <p class="label">{v.worst}</p>
+      <p class="big good"><s>~20 {s}</s>~1 {s}</p>
+      <Measure label={after} value={`~1 ${s}`} old={`~20 ${s}`} size={5} from={100} tone="good" />
+    </>}
+    {id === 'speed' && <>
+      <div class="gauges">
+        <Gauge value={50} tone="old" old />
+        <Gauge value={100} from={50} tone="good" />
+      </div>
+      <Measure label={v.bundle} value={v.smaller} outline size={10} from={100} tone="good" />
+    </>}
+    {id === 'widgets' && <>
+      <ul class="platforms">{platforms.map((p) => <li class="box" data-step>{p}</li>)}</ul>
+      <p class="mono muted">{v.embed}</p>
+      <p class="box hot wide" data-step>{v.oneApi}</p>
+      <p class="mono muted">{v.webhooks}</p>
+      <Flow items={[v.queue, 'Zapier', 'Zaps']} />
+    </>}
+    {id === 'chat' && <>
+      <Flow items={[v.users, ['Socket.io', true], ['Redis adapter', true], 'MongoDB']} />
+      <p class="big good">~<span data-count="200" data-from="0">200</span></p>
+      <p class="muted">{v.concurrent}</p>
+    </>}
+    {id === 'migration' && <>
+      <Flow items={[v.collections]} />
+      <p class="big good"><span data-count="1000000" data-from="0">1,000,000</span>+</p>
+      <Measure label={v.migrated} value="100%" old="0%" size={100} from={0} tone="good" />
+      <Checks rows={[v.loss, v.dupes, v.cutover]} />
+    </>}
+    {id === 'side' && <Devices items={devices} />}
+    {id === 'deploy' && <>
+      <p class="big good"><s>{v.upTo}</s>{v.tenMin}</p>
+      <Measure label={v.deployAfter} value={v.tenMin} old={v.upTo} size={17} from={100} tone="good" />
+    </>}
+  </div>
+</div>
+<div class="stepper">
+  {v.steps.map((name, i) => <button type="button" data-go={i + 1} aria-pressed={i === 2 ? 'true' : 'false'}><i aria-hidden="true"><b></b></i>{name}</button>)}
+  <button type="button" class="again" aria-label={v.replay} title={v.replay}>↻</button>
+</div>

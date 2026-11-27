@@ -1,0 +1,29 @@
+---
+import CaseVisual from './CaseVisual.astro';
+import { caseOrder, stacks, type Role } from '../data';
+import type { Dict } from '../i18n/en';
+const { t, role } = Astro.props as { t: Dict; role: Role };
+const w = t.work;
+---
+<section class="wrap section" id="work">
+  <h2>{w.title}</h2>
+  <ol class="cases">
+    {caseOrder[role].map((id) => (
+      <li class="case panel" data-id={id}>
+        <article>
+          <div class="case-text">
+            <p class="muted">{w.cases[id].meta}</p>
+            <h3>{w.cases[id].title}</h3>
+            <p class="metric good">{w.cases[id].metric}</p>
+            <h4>{w.problem}</h4>
+            <p>{w.cases[id].problem}</p>
+            <h4>{w.solution}</h4>
+            <p>{w.cases[id].solution}</p>
+            <p class="mono muted stack">{stacks[id]}</p>
+          </div>
+          <div class="visual" data-phase="3"><CaseVisual id={id} t={t} /></div>
+        </article>
+      </li>
+    ))}
+  </ol>
+</section>

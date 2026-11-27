@@ -1,0 +1,20 @@
+---
+import type { Dict } from '../i18n/en';
+const { t } = Astro.props as { t: Dict };
+const r = t.results;
+// Each figure counts up from its start value to the value shown.
+const values = r.figures;
+---
+<section class="wrap section">
+  <h2>{r.title}</h2>
+  <ul class="results">
+    {values.map(([pre, from, to, post], i) => (
+      <li>
+        <strong>{pre}<span data-count={to} data-from={from}>{to}</span>{post}</strong>
+        <p>{r.items[i]![0]}</p>
+        <div class="ruler"></div>
+        <p class="mono muted">{r.items[i]![1]}</p>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,116 @@
+---
+import type { Dict } from '../i18n/en';
+import { links, type Role } from '../data';
+const { t, hasCv, role } = Astro.props as { t: Dict; hasCv: boolean; role: Role };
+const h = t.hero;
+// Illustrative figures; the panel is labelled as an example.
+// Build report (sizes in KB): total = everything shipped after the change (main file plus the extra one).
+// API trace (backend version, times in ms): total = the new response time.
+const build = {
+  unit: 'kb',
+  score: [52, 100, 0],
+  items: [
+    { id: 'images', from: 'hero.png', fromV: 3800, to: 'hero.webp', toV: 140, total: 188 },
+    { id: 'fonts', from: '4 × .ttf', fromV: 1200, to: 'font.woff2', toV: 64, total: 64 },
+    { id: 'icons', from: '86 × .svg', fromV: 420, to: 'sprite.svg', toV: 18, total: 18 },
+    { id: 'js', from: 'bundle.js', fromV: 2400, to: 'app.js', toV: 48, total: 144 },
+    { id: 'css', from: 'styles.css', fromV: 890, to: 'critical.css', toV: 6, total: 30 },
+  ],
+};
+const api = {
+  unit: 'ms',
+  score: [0.52, 0.98, 2],
+  items: [
+    { id: 'reports', from: '/reports', fromV: 20000, to: '/reports', toV: 900, total: 900 },
+    { id: 'import', from: '/import', fromV: 8400, to: '/import', toV: 120, total: 120 },
+    { id: 'products', from: '/products', fromV: 2600, to: '/products', toV: 18, total: 18 },
+    { id: 'users', from: '/users', fromV: 4200, to: '/users', toV: 60, total: 60 },
+    { id: 'search', from: '/search', fromV: 3100, to: '/search', toV: 40, total: 40 },
+  ],
+};
+const { unit, score, items } = role === 'backend' ? api : build;
+const text = role === 'backend' ? { ...h, ...h.api } : h;
+const rows = text.rows as Record<string, readonly string[]>;
+const max = Math.max(...items.map((a) => a.fromV));
+// Same formatting as fileSize/duration in scripts/motion.ts.
+const size = (v: number) =>
+  unit === 'ms' ? (v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v} ms`) : v >= 1000 ? `${(v / 1000).toFixed(1)} MB` : `${v} KB`;
+const share = (v: number) => Math.max(1.5, (v / max) * 100);
+const [scoreFrom, scoreTo, digits] = score as [number, number, number];
+---
+<section class="wrap hero">
+  <div class="intro">
+    <p class="kicker">{h.kicker}</p>
+    <h1>{h.headline}</h1>
+    <p class="lead">{h.lead}</p>
+    <div class="actions">
+      <a class="btn primary" href={`mailto:${links.email}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        {h.contact}
+      </a>
+      <a class="btn icon github" href={links.github} target="_blank" rel="me noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57l-.01-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></svg>
+      </a>
+      <a class="btn icon linkedin" href={links.linkedin} target="_blank" rel="me noopener" aria-label="LinkedIn" title="LinkedIn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45z"/></svg>
+      </a>
+      {hasCv && <a class="btn" href="/cv.pdf" download>{h.cv}</a>}
+    </div>
+  </div>
+
+  <div class="panel report" data-state="after" data-unit={unit}>
+    <div class="report-head">
+      <h2>{text.report}</h2>
+      <p class="mono status">
+        <span class="s-before bad">{text.before}</span>
+        <span class="s-working muted">{text.working}</span>
+        <span class="s-after good">{text.after}</span>
+      </p>
+      <button type="button" class="replay" aria-label={h.replay} title={h.replay} hidden>↻</button>
+    </div>
+    <div class="stage">
+      <ul class="tiles">
+        {items.map((a) => (
+          <li class="tile" data-id={a.id} data-state="light" data-from={a.fromV} data-to={a.toV}>
+            <h3>{rows[a.id]![0]}</h3>
+            <div class="face">
+              <div class="heavy" aria-hidden="true"><p>{a.from}</p><strong>{size(a.fromV)}</strong></div>
+              <div class="light"><p>{a.to}</p><strong>{size(a.toV)}</strong></div>
+            </div>
+            <div class="bar">
+              <s style={`--w:${share(a.fromV)}`}></s>
+              <i style={`--v:${share(a.total)}; --old:${share(a.fromV)}`} data-v={share(a.total)} data-old={share(a.fromV)}></i>
+            </div>
+            <div class="notes">
+              <small>{a.from} · {size(a.fromV)}</small>
+              <small>{rows[a.id]![1]}</small>
+              <small>{rows[a.id]![2]}</small>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="report-foot">
+      <div class="score">
+        <strong id="score" data-from={scoreFrom} data-to={scoreTo} data-digits={digits}>{scoreTo.toFixed(digits)}</strong>
+        <div>
+          <p>{text.score}</p>
+          <div class="ruler"></div>
+          <p class="mono muted status">
+            <span class="s-before">{text.scoreBefore}</span>
+            <span class="s-working">{text.scoreWorking}</span>
+            <span class="s-after">{text.scoreAfter}</span>
+          </p>
+        </div>
+      </div>
+      <div class="vitals">
+        <p class="muted">{h.live}</p>
+        <p class="mono">
+          <span>LCP <b data-vital="LCP">—</b></span>
+          <span>CLS <b data-vital="CLS">—</b></span>
+          <span title={h.inpHint}>INP <b data-vital="INP">—</b></span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

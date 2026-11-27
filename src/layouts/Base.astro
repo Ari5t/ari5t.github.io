@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/manrope/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import latin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import cyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url';
+import '../styles/global.css';
+import { rolePath, type Role } from '../data';
+import type { Dict } from '../i18n/en';
+
+const { t, role } = Astro.props as { t: Dict; role: Role };
+const url = (path: string) => new URL(path, Astro.site).href;
+const canonical = url(Astro.url.pathname);
+---
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={url(rolePath(role, 'en'))} />
+    <link rel="alternate" hreflang="uk" href={url(rolePath(role, 'uk'))} />
+    <link rel="alternate" hreflang="x-default" href={url(rolePath(role, 'en'))} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#141415" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={url(role === 'fullstack' ? '/og.png' : `/og-${role}.png`)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={t.lang === 'uk' ? cyrillic : latin} as="font" type="font/woff2" crossorigin />
+    {role === 'fullstack' && (
+      <script is:inline>
+        // Links sent earlier used ?focus=frontend|backend; those versions now have their own pages.
+        (() => {
+          const focus = new URLSearchParams(location.search).get('focus');
+          if (focus === 'frontend' || focus === 'backend') location.replace(location.pathname + focus + '/');
+        })();
+      </script>
+    )}
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        try { if (localStorage.getItem('theme') === 'light') root.dataset.theme = 'light'; } catch {}
+        if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          root.classList.add('anim');
+          // If the animation script never arrives, show the final state anyway.
+          setTimeout(() => { if (!window.motionReady) root.classList.remove('anim'); }, 3000);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

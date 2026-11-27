@@ -1,0 +1,15 @@
+---
+import { links } from '../data';
+import type { Dict } from '../i18n/en';
+const { t, hasCv } = Astro.props as { t: Dict; hasCv: boolean };
+---
+<footer class="wrap section" id="contact">
+  <h2>{t.contact.title}</h2>
+  <div class="actions">
+    <a class="btn primary" href={`mailto:${links.email}`}>{links.email}</a>
+    <a class="btn" href={links.github} target="_blank" rel="me noopener">GitHub</a>
+    <a class="btn" href={links.linkedin} target="_blank" rel="me noopener">LinkedIn</a>
+    {hasCv && <a class="btn" href="/cv.pdf" download>{t.hero.cv}</a>}
+  </div>
+  <p class="muted note">{t.contact.built}</p>
+</footer>

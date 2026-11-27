@@ -1,0 +1,23 @@
+---
+import type { Dict } from '../i18n/en';
+const { t } = Astro.props as { t: Dict };
+---
+<section class="wrap section" id="experience">
+  <h2>{t.experience.title}</h2>
+  <ol class="rows">
+    {t.experience.items.map(({ date, role, points }) => (
+      <li><p class="muted">{date}</p><div><h3>{role}</h3><ul class="points">{points.map((p) => <li>{p}</li>)}</ul></div></li>
+    ))}
+  </ol>
+</section>
+<section class="band" id="education">
+  <div class="wrap section">
+    <h2>{t.education.title}</h2>
+    <ul class="schools">
+      {t.education.items.map(([date, degree, school]) => (
+        <li><p class="mono muted">{date}</p><h3>{degree}</h3><p class="muted">{school}</p></li>
+      ))}
+    </ul>
+    <p class="muted">{t.education.languages}</p>
+  </div>
+</section>

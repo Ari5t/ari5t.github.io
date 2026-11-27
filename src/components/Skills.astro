@@ -1,0 +1,17 @@
+---
+import type { Dict } from '../i18n/en';
+const { t } = Astro.props as { t: Dict };
+const rows = t.skills.rows;
+---
+<section class="wrap section" id="skills">
+  <h2>{t.skills.title}</h2>
+  <dl class="rows">
+    {rows.map(([group, list]) => (
+      <div>
+        <dt>{group}</dt>
+        <dd><strong>{list}</strong></dd>
+      </div>
+    ))}
+  </dl>
+  {rows.some(([, list]) => list.includes('*')) && <p class="muted note">{t.skills.note}</p>}
+</section>

@@ -1,0 +1,8 @@
+---
+// old: previous value. It stays visible, struck through, with a dashed outline of the old size.
+const { label, value, size, tone, from, old, outline } = Astro.props as { label: string; value: string; size: number; tone: 'bad' | 'good'; from?: number; old?: string; outline?: boolean };
+---
+<div class="measure">
+  <p><span class="muted">{label}</span><span>{old && <s class="old">{old}</s>}<span class={tone}>{value}</span></span></p>
+  <div class={`bar ${tone}`}>{(old || outline) && <s></s>}<i style={`--v:${size}`} data-v={size} data-from={from}></i></div>
+</div>

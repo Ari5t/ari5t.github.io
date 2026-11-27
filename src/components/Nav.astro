@@ -1,0 +1,32 @@
+---
+import { rolePath, type Role } from '../data';
+import type { Dict } from '../i18n/en';
+const { t, role } = Astro.props as { t: Dict; role: Role };
+const items = (['work', 'projects', 'skills', 'experience', 'education', 'contact'] as const).map((id) => [id, t.nav[id]]);
+const otherLang = t.lang === 'en' ? 'uk' : 'en';
+const other = { href: rolePath(role, otherLang), lang: otherLang };
+---
+<header class="wrap nav">
+  <a class="logo" href={rolePath(role, t.lang as 'en' | 'uk')}>Ari5t</a>
+  <nav class="links" aria-label={t.nav.menu}>
+    {items.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+  <a class="lang" href={other.href} hreflang={other.lang} lang={other.lang}>{t.lang === 'en' ? 'UA' : 'EN'}</a>
+  <button class="tool" type="button" id="theme" aria-label={t.nav.theme}>◐</button>
+  <details class="menu">
+    <summary class="tool" aria-label={t.nav.menu}>☰</summary>
+    <nav>{items.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
+  </details>
+</header>
+<script is:inline>
+  (() => {
+    document.getElementById('theme').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+    });
+    const menu = document.querySelector('.menu');
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.open = false; });
+  })();
+</script>

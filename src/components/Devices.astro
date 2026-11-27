@@ -1,0 +1,12 @@
+---
+const { items, old } = Astro.props as { items: string[][]; old?: boolean };
+---
+<ul class:list={['devices', { old }]}>
+  {items.map(([kind, name, sub]) => (
+    <li data-step>
+      <div class={`device ${kind}`} aria-hidden="true"><i></i><i></i><i></i><b></b><em></em></div>
+      <p class="mono">{name}</p>
+      {!old && <small class="muted">{sub}</small>}
+    </li>
+  ))}
+</ul>
