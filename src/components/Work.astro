@@ -9,7 +9,7 @@ const w = t.work;
   <h2>{w.title}</h2>
   <ol class="cases">
     {caseOrder[role].map((id) => (
-      <li class="case panel" id={`case-${id}`} data-id={id}>
+      <li class="case panel" data-id={id}>
         <article>
           <div class="case-text">
             <p class="muted">{w.cases[id].meta}</p>
