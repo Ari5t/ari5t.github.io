@@ -110,5 +110,4 @@ const devices = [
 </div>
 <div class="stepper">
   {v.steps.map((name, i) => <button type="button" data-go={i + 1} aria-pressed={i === 2 ? 'true' : 'false'}><i aria-hidden="true"><b></b></i>{name}</button>)}
-  <button type="button" class="again" aria-label={v.replay} title={v.replay}>↻</button>
 </div>
