@@ -27,14 +27,6 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 .bad { color: var(--bad); }
 .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
 .section { padding-block: 48px; scroll-margin-top: 16px; }
-/* Desktop: the wheel stops at each block (navigation with hero, results, every case, then each section). */
-@media (min-width: 900px) and (min-height: 600px) {
-  html { scroll-snap-type: y proximity; }
-  .nav, .section, .band, .case { scroll-snap-align: start; }
-  #contact { scroll-snap-align: end; }
-}
-#work { position: relative; }
-.snap-mark { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
 .section > h2 { font-size: clamp(28px, 3.5vw, 36px); line-height: 1.2; margin-bottom: 32px; }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
 .note { margin-top: 16px; font-size: 13px; }
@@ -76,7 +68,10 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 .hero { display: grid; gap: 24px; padding-block: 8px 24px; }
 .intro { display: grid; gap: 16px; align-content: center; min-width: 0; }
 .intro .actions { margin-top: 16px; }
-.kicker { color: var(--muted); }
+.who { display: flex; align-items: center; gap: 12px; }
+.photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.kicker { font-size: 17px; font-weight: 500; }
+.facts { color: var(--muted); font-size: 13px; }
 .lead { color: var(--muted); font-size: clamp(16px, 1.4vw, 18px); max-width: 44ch; }
 .hero h1 { font-size: clamp(32px, 3.4vw, 44px); }
 /* Ukrainian words are longer. */
@@ -108,8 +103,6 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 .tile small { color: var(--muted); font-size: 11px; }
 .tile .notes { display: grid; gap: 2px; transition: opacity 0.25s; }
 .tile[data-state='heavy'] .notes { opacity: 0; }
-.replay { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--text); font: 15px var(--sans); cursor: pointer; visibility: hidden; }
-.report[data-state='after'] .replay:not([hidden]) { visibility: visible; }
 @media (min-width: 900px) {
   /* Fill the first screen under the 76px navigation, never more. */
   .hero { grid-template-columns: 2fr 3fr; gap: 40px; align-items: center; min-height: min(calc(100svh - 76px), 720px); }
@@ -144,8 +137,6 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
   .intro { gap: 6px; }
   .intro .actions { margin-top: 2px; }
 }
-/* Hidden until the script sets the start state, so the finished one does not flash. */
-.anim .report:not(.ready) { visibility: hidden; }
 
 /* Bars: the dashed outline is the old size, the fill is the new one. */
 .bar { position: relative; height: 8px; margin: 2px 4px; border-radius: 4px; background: var(--border); }
@@ -180,11 +171,12 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 
 /* Work */
 .cases { display: grid; gap: 24px; }
-.case { overflow: hidden; transform-origin: top center; }
+.case { overflow: hidden; }
 .case article { display: grid; height: 100%; }
 .case-text { display: flex; flex-direction: column; gap: 4px; padding: 20px; }
 .case h3 { font-size: clamp(22px, 2.4vw, 26px); line-height: 1.25; margin-top: 8px; text-wrap: balance; }
-.metric { font-size: clamp(20px, 2vw, 22px); font-weight: 600; line-height: 1.3; margin-bottom: 8px; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.metric { font-size: clamp(20px, 2vw, 22px); font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.impact { margin-block: 4px 8px; font-size: 16px; }
 .case h4 { margin-top: 12px; }
 .stack { margin-top: 20px; font-size: 12px; }
 .visual { display: grid; grid-template-rows: 1fr auto; gap: 16px; padding: 24px 20px; background: var(--surface-2); text-align: center; min-width: 0; }
@@ -192,7 +184,7 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 .slides { display: grid; align-items: center; min-width: 0; }
 .slide { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 16px; visibility: hidden; min-width: 0; }
 .visual[data-phase='1'] .slide:nth-child(1), .visual[data-phase='2'] .slide:nth-child(2), .visual[data-phase='3'] .slide:nth-child(3) { visibility: visible; }
-.stepper { display: flex; justify-content: center; align-items: center; gap: 8px; padding-left: 44px; }
+.stepper { display: flex; justify-content: center; align-items: center; gap: 8px; }
 .stepper button { border: 0; background: none; color: var(--muted); font: 12px var(--sans); cursor: pointer; }
 .stepper [data-go] { display: grid; gap: 8px; flex: 0 1 96px; padding: 8px 0; }
 /* Progress per slide: full when done, filling while the slide is on. */
@@ -200,8 +192,6 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 .stepper b { display: block; height: 100%; border-radius: 4px; background: var(--good); transform: translateX(-101%); }
 .visual[data-phase='3'] .stepper b, .visual[data-phase='2'] [data-go='1'] b, .visual[data-phase='2'] [data-go='2'] b, .visual[data-phase='1'] [data-go='1'] b { transform: none; }
 .stepper [aria-pressed='true'] { color: var(--text); }
-.stepper .again { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); color: var(--text); font-size: 18px; visibility: hidden; }
-.visual.done .again { visibility: visible; }
 .label { font-size: 13px; font-weight: 600; }
 .measure, .checks, .wide, .platforms { width: 100%; max-width: 560px; }
 .measure { display: grid; gap: 8px; font-size: 12px; }
@@ -248,19 +238,6 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
   .flow { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .flow li { flex-direction: row; }
   .flow li + li::before { content: '→'; }
-}
-/* Stacked cards need room: wide and tall screens only, and only with motion allowed. */
-@media (min-width: 1100px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
-  .case { position: sticky; top: calc(24px + var(--i, 0) * 12px); min-height: 520px; display: grid; box-shadow: 0 -8px 24px rgb(0 0 0 / 0.2); }
-  .case:nth-child(2) { --i: 1; }
-  .case:nth-child(3) { --i: 2; }
-  .case:nth-child(4) { --i: 3; }
-  .case:nth-child(5) { --i: 4; }
-  .case:nth-child(6) { --i: 5; }
-  .case:nth-child(7) { --i: 6; }
-  /* Sticky cards cannot be snap targets, so the script adds one marker per card at its natural place. */
-  .case { scroll-snap-align: none; }
-  .snap-mark { scroll-snap-align: start; }
 }
 
 /* Own projects */

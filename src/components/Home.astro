@@ -17,12 +17,14 @@ const { t: base, role = 'fullstack' } = Astro.props as { t: Dict; role?: Role };
 const t = withRole(base, role);
 // The CV button appears only once public/cv.pdf exists, so it can never 404.
 const hasCv = existsSync('public/cv.pdf');
+// Same for the photo: public/photo.webp, a 192×192 square.
+const hasPhoto = existsSync('public/photo.webp');
 ---
 <Base t={t} role={role}>
   <a class="skip" href="#main">{t.nav.skip}</a>
   <Nav t={t} role={role} />
   <main id="main">
-    <Hero t={t} hasCv={hasCv} role={role} />
+    <Hero t={t} hasCv={hasCv} hasPhoto={hasPhoto} role={role} />
     <Results t={t} />
     <Work t={t} role={role} />
     <Projects t={t} />
@@ -33,6 +35,5 @@ const hasCv = existsSync('public/cv.pdf');
   <script>
     import '../scripts/motion';
     import '../scripts/vitals';
-    import '../scripts/paging';
   </script>
 </Base>
