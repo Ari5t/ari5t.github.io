@@ -1,42 +1,9 @@
 ---
+import Cluster from './Cluster.astro';
 import type { Dict } from '../i18n/en';
 import { links, type Role } from '../data';
 const { t, hasCv, hasPhoto, role } = Astro.props as { t: Dict; hasCv: boolean; hasPhoto: boolean; role: Role };
 const h = t.hero;
-// Illustrative figures; the panel is labelled as an example.
-// Build report (sizes in KB): total = everything shipped after the change (main file plus the extra one).
-// API trace (backend version, times in ms): total = the new response time.
-const build = {
-  unit: 'kb',
-  score: [52, 100, 0],
-  items: [
-    { id: 'images', from: 'hero.png', fromV: 3800, to: 'hero.webp', toV: 140, total: 188 },
-    { id: 'fonts', from: '4 × .ttf', fromV: 1200, to: 'font.woff2', toV: 64, total: 64 },
-    { id: 'icons', from: '86 × .svg', fromV: 420, to: 'sprite.svg', toV: 18, total: 18 },
-    { id: 'js', from: 'bundle.js', fromV: 2400, to: 'app.js', toV: 48, total: 144 },
-    { id: 'css', from: 'styles.css', fromV: 890, to: 'critical.css', toV: 6, total: 30 },
-  ],
-};
-const api = {
-  unit: 'ms',
-  score: [0.52, 0.98, 2],
-  items: [
-    { id: 'reports', from: '/reports', fromV: 20000, to: '/reports', toV: 900, total: 900 },
-    { id: 'import', from: '/import', fromV: 8400, to: '/import', toV: 120, total: 120 },
-    { id: 'products', from: '/products', fromV: 2600, to: '/products', toV: 18, total: 18 },
-    { id: 'users', from: '/users', fromV: 4200, to: '/users', toV: 60, total: 60 },
-    { id: 'search', from: '/search', fromV: 3100, to: '/search', toV: 40, total: 40 },
-  ],
-};
-const { unit, score, items } = role === 'backend' ? api : build;
-const text = role === 'backend' ? { ...h, ...h.api } : h;
-const rows = text.rows as Record<string, readonly string[]>;
-const max = Math.max(...items.map((a) => a.fromV));
-// Same formatting as fileSize/duration in scripts/motion.ts.
-const size = (v: number) =>
-  unit === 'ms' ? (v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v} ms`) : v >= 1000 ? `${(v / 1000).toFixed(1)} MB` : `${v} KB`;
-const share = (v: number) => Math.max(1.5, (v / max) * 100);
-const [scoreFrom, scoreTo, digits] = score as [number, number, number];
 ---
 <section class="wrap hero">
   <div class="intro">
@@ -62,58 +29,5 @@ const [scoreFrom, scoreTo, digits] = score as [number, number, number];
     </div>
   </div>
 
-  <div class="panel report" data-state="after" data-unit={unit}>
-    <div class="report-head">
-      <h2>{text.report}</h2>
-      <p class="mono status">
-        <span class="s-before bad">{text.before}</span>
-        <span class="s-working muted">{text.working}</span>
-        <span class="s-after good">{text.after}</span>
-      </p>
-    </div>
-    <div class="stage">
-      <ul class="tiles">
-        {items.map((a) => (
-          <li class="tile" data-id={a.id} data-state="light" data-from={a.fromV} data-to={a.toV}>
-            <h3>{rows[a.id]![0]}</h3>
-            <div class="face">
-              <div class="heavy" aria-hidden="true"><p>{a.from}</p><strong>{size(a.fromV)}</strong></div>
-              <div class="light"><p>{a.to}</p><strong>{size(a.toV)}</strong></div>
-            </div>
-            <div class="bar">
-              <s style={`--w:${share(a.fromV)}`}></s>
-              <i style={`--v:${share(a.total)}; --old:${share(a.fromV)}`} data-v={share(a.total)} data-old={share(a.fromV)}></i>
-            </div>
-            <div class="notes">
-              <small>{a.from} · {size(a.fromV)}</small>
-              <small>{rows[a.id]![1]}</small>
-              <small>{rows[a.id]![2]}</small>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <div class="report-foot">
-      <div class="score">
-        <strong id="score" data-from={scoreFrom} data-to={scoreTo} data-digits={digits}>{scoreTo.toFixed(digits)}</strong>
-        <div>
-          <p>{text.score}</p>
-          <div class="ruler"></div>
-          <p class="mono muted status">
-            <span class="s-before">{text.scoreBefore}</span>
-            <span class="s-working">{text.scoreWorking}</span>
-            <span class="s-after">{text.scoreAfter}</span>
-          </p>
-        </div>
-      </div>
-      <div class="vitals">
-        <p class="muted">{h.live}</p>
-        <p class="mono">
-          <span>LCP <b data-vital="LCP">—</b></span>
-          <span>CLS <b data-vital="CLS">—</b></span>
-          <span title={h.inpHint}>INP <b data-vital="INP">—</b></span>
-        </p>
-      </div>
-    </div>
-  </div>
+  <Cluster t={t} role={role} />
 </section>

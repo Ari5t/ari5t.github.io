@@ -76,63 +76,54 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 .hero h1 { font-size: clamp(32px, 3.4vw, 44px); }
 /* Ukrainian words are longer. */
 :lang(uk) .hero h1 { font-size: clamp(30px, 2.8vw, 38px); }
-.report { min-width: 0; overflow: hidden; }
-.report h2 { font-size: 14px; }
-.report-head, .report-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; }
-.report-head .status { margin-left: auto; }
-.report-head { border-bottom: 1px solid var(--border); font-size: 13px; }
-.report-foot { background: var(--surface-2); border-top: 1px solid var(--border); }
-.status { display: grid; }
-.status > span { grid-area: 1 / 1; visibility: hidden; }
-.report-head .status { justify-items: end; }
-.report[data-state='before'] .s-before, .report[data-state='working'] .s-working, .report[data-state='after'] .s-after { visibility: visible; }
-.stage { position: relative; padding: 12px; overflow: hidden; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tile { display: grid; align-content: start; gap: 4px; padding: 8px 12px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font: 12px var(--mono); min-width: 0; }
-.tile:first-child { grid-column: 1 / -1; }
-.tile h3 { font: 600 13px var(--sans); }
-.tile[data-state='heavy'] { border-color: var(--bad); box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); }
-.face { display: grid; }
-.face > div { grid-area: 1 / 1; transition: opacity 0.25s var(--ease); min-width: 0; }
-.face > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 8px; }
-.face strong { font: 600 18px/1.3 var(--sans); font-variant-numeric: tabular-nums; color: var(--good); }
-.face .heavy { opacity: 0; }
-.face .heavy strong { color: var(--bad); }
-.tile[data-state='heavy'] .face .heavy { opacity: 1; }
-.tile[data-state='heavy'] .face .light { opacity: 0; }
-.tile small { color: var(--muted); font-size: 11px; }
-.tile .notes { display: grid; gap: 2px; transition: opacity 0.25s; }
-.tile[data-state='heavy'] .notes { opacity: 0; }
-@media (min-width: 900px) {
+/* Cluster: an even cloud of points. Phones: under the text, full width, card under the cloud. */
+.cluster { position: relative; min-width: 0; }
+.field { position: relative; height: clamp(280px, 50vw, 480px); margin-inline: -20px; container-type: size; }
+/* 4:3 plane, as big as fits, centred; the case buttons are placed in percent of it. */
+.plane { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh * 4 / 3); height: min(100cqh, 100cqw * 3 / 4); }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .layer { animation: drift var(--t) ease-in-out infinite alternate; will-change: transform; }
+  /* Closed cases pulse softly, out of step with each other; the open one has its ring instead. */
+  .pick:not([aria-expanded='true'])::before { animation: pulse 2.8s ease-out infinite; animation-delay: calc(var(--i) * -0.4s); }
+}
+@keyframes pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); }
+  to { box-shadow: 0 0 0 9px transparent; }
+}
+@keyframes drift { to { transform: translate(var(--dx), var(--dy)); } }
+.pick { position: absolute; width: 44px; height: 44px; translate: -50% -50%; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.pick::before, .pick::after { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 50%; }
+.pick::before { width: 10px; height: 10px; background: var(--good); transition: scale 0.15s var(--ease); }
+.pick::after { width: 24px; height: 24px; border: 1.5px solid var(--good); opacity: 0; transition: opacity 0.15s; }
+.pick:hover::before { scale: 1.4; }
+.pick[aria-expanded='true']::after { opacity: 1; }
+.card { display: grid; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.card[hidden] { display: none; }
+.card .mono { font-size: 12px; }
+.card strong { font-size: 16px; line-height: 1.3; }
+.card .good { font-weight: 600; }
+.card .more { justify-self: start; margin-top: 4px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1100px) {
+  /* Right column up to the window edge, as tall as the first screen. */
+  .cluster { margin-right: calc((min(1120px, 100vw - 40px) - 100vw) / 2); }
+  .field { height: min(calc(100svh - 76px), 720px); margin-inline: 0; }
+  .card { position: absolute; z-index: 2; width: 260px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); }
+  .cluster:not(.ready) .card { visibility: hidden; }
+}
+/* Two columns only from 1100px: below that the cloud is too small for a card beside its point. */
+@media (min-width: 1100px) {
   /* Fill the first screen under the 76px navigation, never more. */
   .hero { grid-template-columns: 2fr 3fr; gap: 40px; align-items: center; min-height: min(calc(100svh - 76px), 720px); }
-}
-/* Short or narrow screens: drop secondary lines so the whole hero stays visible. */
-@media (max-height: 760px) { .tile .notes small:nth-child(3) { display: none; } }
-@media (max-height: 640px), (max-width: 599px) {
-  .tile .notes { display: none; }
 }
 @media (max-width: 599px) {
   .intro { gap: 8px; }
   .intro .actions { margin-top: 8px; }
   .hero h1, :lang(uk) .hero h1 { font-size: 25px; line-height: 1.2; }
   .lead { font-size: 15px; line-height: 1.45; }
-  /* Compact tiles: file name and size on one line, no category label. */
-  .tile:first-child { grid-column: 1 / -1; }
-  .tile { padding: 6px 10px; gap: 4px; }
-  .tile h3 { display: none; }
-  .face strong { font-size: 15px; }
-  .report-foot { row-gap: 8px; padding-block: 6px; }
-  .report-head { padding-block: 8px; }
-  .score { gap: 12px; }
-  .score strong { font-size: 32px; }
-  .score p:first-child { font-size: 14px; }
 }
 @media (max-width: 380px) {
-  .tile { font-size: 11px; }
-  .face strong { font-size: 14px; }
   .hero h1, :lang(uk) .hero h1 { font-size: 22px; }
-  .report-head { font-size: 12px; gap: 8px; padding-inline: 12px; }
   .lead { font-size: 14px; line-height: 1.4; }
   .intro { gap: 6px; }
   .intro .actions { margin-top: 2px; }
@@ -143,24 +134,10 @@ h4 { font-size: 13px; font-weight: 400; color: var(--muted); }
 /* --v is the fill in percent. Clipping (not scaling) keeps the ends round. */
 .bar i { display: block; height: 100%; background: var(--good); clip-path: inset(0 calc(100% - var(--v) * 1%) 0 0 round 4px); }
 .bar.bad i { background: var(--bad); }
-/* Hero tile before optimisation: one red bar as long as the old size. */
-.tile[data-state='heavy'] .bar i { background: var(--bad); clip-path: inset(0 calc(100% - var(--old) * 1%) 0 0 round 4px); }
-.tile[data-state='heavy'] .bar s { visibility: hidden; }
 /* Old size: --w percent of the track, with a 4px gap around the bar on every side. */
 .bar s { position: absolute; inset: -4px auto -4px -4px; width: calc(var(--w, 100) * 1% + 8px); border: 1px dashed var(--muted); border-radius: 8px; }
-.score { display: flex; align-items: center; gap: 16px; }
-.score strong { font-size: 40px; line-height: 1; min-width: 3ch; font-variant-numeric: tabular-nums; color: var(--good); }
-.report[data-state='before'] .score strong { color: var(--bad); }
-.report[data-state='working'] .score strong { color: var(--text); }
-.score .status { font-size: 12px; }
 .ruler { position: relative; width: 100%; min-width: 120px; height: 8px; margin-block: 4px; border-inline: 1px solid var(--good); }
 .ruler::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--good); }
-.vitals { font-size: 12px; }
-.vitals .mono { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; }
-.vitals b { display: inline-block; min-width: 5ch; font-weight: 500; }
-[data-rating='good'] { color: var(--good); }
-[data-rating='needs-improvement'] { color: #d99a2b; }
-[data-rating='poor'] { color: var(--bad); }
 
 /* Results */
 .results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 16px; }

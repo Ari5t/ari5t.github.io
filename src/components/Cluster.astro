@@ -1,0 +1,171 @@
+---
+// Hero visual: an even cloud of points that fades out at its edges. The bright points are the cases;
+// a click opens a card next to the point, placed so it never covers another case.
+import { caseIds, caseOrder, type CaseId, type Role } from '../data';
+import type { Dict } from '../i18n/en';
+const { t, role } = Astro.props as { t: Dict; role: Role };
+const W = 800;
+const H = 600;
+const GAP = 12; // smallest distance between two plain points
+const first = caseOrder[role][0]!;
+
+// Seeded random, so every build draws the same cloud.
+let seed = 11;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Where each case sits, in viewBox units. Same on every version of the site. Picked by a search so that
+// on every desktop size from 1100px each card has a side where it covers no other case.
+const spots: Record<CaseId, [number, number]> = {
+  api: [404, 174],
+  speed: [531, 164],
+  widgets: [367, 419],
+  chat: [600, 305],
+  migration: [213, 415],
+  side: [509, 428],
+  deploy: [174, 249],
+};
+
+// Poisson-disk sampling (Bridson): random points, none closer than GAP, so the density is even.
+const cell = GAP / Math.SQRT2;
+const gw = Math.ceil(W / cell);
+const gh = Math.ceil(H / cell);
+const grid = new Array<number>(gw * gh).fill(-1);
+const pts: [number, number][] = [];
+const add = (p: [number, number]) => (grid[Math.floor(p[1] / cell) * gw + Math.floor(p[0] / cell)] = pts.push(p) - 1);
+const free = ([x, y]: [number, number]) => {
+  const gx = Math.floor(x / cell);
+  const gy = Math.floor(y / cell);
+  for (let j = Math.max(0, gy - 2); j <= Math.min(gh - 1, gy + 2); j++)
+    for (let i = Math.max(0, gx - 2); i <= Math.min(gw - 1, gx + 2); i++) {
+      const k = grid[j * gw + i]!;
+      if (k >= 0 && (pts[k]![0] - x) ** 2 + (pts[k]![1] - y) ** 2 < GAP * GAP) return false;
+    }
+  return true;
+};
+const active = [add([W / 2, H / 2])];
+while (active.length) {
+  const a = Math.floor(rand() * active.length);
+  const [x, y] = pts[active[a]!]!;
+  let found = false;
+  for (let n = 0; n < 30 && !found; n++) {
+    const angle = rand() * 2 * Math.PI;
+    const r = GAP * (1 + rand());
+    const p: [number, number] = [x + Math.cos(angle) * r, y + Math.sin(angle) * r];
+    if (p[0] >= 0 && p[0] < W && p[1] >= 0 && p[1] < H && free(p)) (active.push(add(p)), (found = true));
+  }
+  if (!found) active.splice(a, 1);
+}
+
+// Soft edge: a slightly uneven ellipse, mirror-symmetric left to right so it sits centred; past 55% of its radius points thin out and dim to nothing.
+const smooth = (v: number) => v * v * (3 - 2 * v);
+const near = (x: number, y: number) => Object.values(spots).some(([sx, sy]) => (sx - x) ** 2 + (sy - y) ** 2 < 18 * 18);
+const dots = pts.flatMap(([x, y]) => {
+  const a = Math.atan2(y - H / 2, x - W / 2);
+  const wobble = 1 + 0.07 * Math.sin(3 * a) + 0.04 * Math.cos(2 * a);
+  const d = Math.hypot((x - W / 2) / 390, (y - H / 2) / 290) / wobble;
+  const keep = d < 0.55 ? 1 : 1 - smooth(Math.min(1, (d - 0.55) / 0.45));
+  return keep > 0 && rand() < keep && !near(x, y) ? [{ x, y, o: 0.25 + 0.5 * keep }] : [];
+});
+// Four layers drift apart slowly; each point lands in one of them.
+const layers = [
+  { t: 11, dx: 4, dy: -3 },
+  { t: 14, dx: -5, dy: 3 },
+  { t: 9, dx: 3, dy: 4 },
+  { t: 17, dx: -3, dy: -5 },
+].map((l, i) => ({ ...l, dots: dots.filter((_, k) => k % 4 === i) }));
+const c = t.work.cases;
+---
+<div class="cluster" role="group" aria-label={t.hero.cases}>
+  <div class="field">
+    <div class="plane">
+      {layers.map((l) => (
+        <svg class="layer" viewBox={`0 0 ${W} ${H}`} fill="currentColor" aria-hidden="true" style={`--t:${l.t}s; --dx:${l.dx}px; --dy:${l.dy}px`}>
+          {l.dots.map((p) => <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="1.4" fill-opacity={p.o.toFixed(2)} />)}
+        </svg>
+      ))}
+      {caseIds.map((id, i) => (
+        <button
+          type="button"
+          class="pick"
+          aria-expanded={id === first ? 'true' : 'false'}
+          aria-controls={`card-${id}`}
+          aria-label={c[id].title}
+          title={c[id].title}
+          data-id={id}
+          style={`left:${(spots[id][0] / W) * 100}%; top:${(spots[id][1] / H) * 100}%; --i:${i}`}
+        ></button>
+      ))}
+    </div>
+  </div>
+  {caseIds.map((id) => (
+    <div class="card" id={`card-${id}`} data-id={id} hidden={id !== first}>
+      <p class="mono muted">{c[id].meta}</p>
+      <strong>{c[id].title}</strong>
+      <p class="good">{c[id].metric}</p>
+      <a class="more" href={`#case-${id}`}>{t.hero.more}</a>
+    </div>
+  ))}
+</div>
+
+<script>
+  const desktop = matchMedia('(min-width: 1100px)');
+  for (const fig of document.querySelectorAll<HTMLElement>('.cluster')) {
+    const picks = [...fig.querySelectorAll<HTMLButtonElement>('.pick')];
+    const cards = [...fig.querySelectorAll<HTMLElement>('.card')];
+    let open = picks.find((b) => b.getAttribute('aria-expanded') === 'true') ?? null;
+
+    // Desktop only: put the card on the first side of its point where it fits and covers no other case.
+    const place = () => {
+      const card = cards.find((c) => !c.hidden);
+      if (!card || !open) return;
+      if (!desktop.matches) return void (card.style.left = card.style.top = '');
+      const box = fig.getBoundingClientRect();
+      const center = (b: HTMLElement): [number, number] => {
+        const r = b.getBoundingClientRect();
+        return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
+      };
+      const [x, y] = center(open);
+      const others = picks.filter((b) => b !== open).map(center);
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const gap = 20;
+      const clamp = (v: number, max: number) => Math.min(Math.max(v, 8), max - 8);
+      const sides = [
+        [x + gap, y - h / 2],
+        [x - gap - w, y - h / 2],
+        [x - w / 2, y + gap],
+        [x - w / 2, y - gap - h],
+        [x + gap, y - 16],
+        [x + gap, y + 16 - h],
+        [x - gap - w, y - 16],
+        [x - gap - w, y + 16 - h],
+      ].map(([l, t]) => [clamp(l!, box.width - w), clamp(t!, box.height - h)] as const);
+      const inside = (l: number, t: number, [px, py]: [number, number]) => px > l - 14 && px < l + w + 14 && py > t - 14 && py < t + h + 14;
+      // Covering its own point (after clamping) is worse than covering any other.
+      const cost = ([l, t]: readonly [number, number]) => others.filter((p) => inside(l, t, p)).length + (inside(l, t, [x, y]) ? 99 : 0);
+      const [l, t] = sides.reduce((best, s) => (cost(s) < cost(best) ? s : best));
+      card.style.left = `${l}px`;
+      card.style.top = `${t}px`;
+    };
+
+    const show = (b: HTMLButtonElement | null) => {
+      open = b;
+      picks.forEach((p) => p.setAttribute('aria-expanded', String(p === b)));
+      cards.forEach((c) => (c.hidden = c.dataset.id !== b?.dataset.id));
+      place();
+    };
+
+    // On a phone the card sits under the cloud, so one always stays open; on desktop it can be closed.
+    picks.forEach((b) => b.addEventListener('click', () => show(b === open && desktop.matches ? null : b)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && open && desktop.matches) (open.focus(), show(null));
+    });
+    document.addEventListener('click', (e) => {
+      if (open && desktop.matches && !(e.target as Element).closest('.pick, .card')) show(null);
+    });
+    desktop.addEventListener('change', place);
+    new ResizeObserver(place).observe(fig);
+    place();
+    fig.classList.add('ready');
+  }
+</script>
